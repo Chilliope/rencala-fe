@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Check, CheckCircle2, Clock3, ListTodo, Plus, Sparkles, Target, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Check, CheckCircle2, Clock3, ListTodo, Plus, Sparkles, Target, TrendingUp } from 'lucide-react';
 import api, { getApiError } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -9,9 +9,18 @@ import LoadingScreen from '../components/LoadingScreen.jsx';
 import TaskItem from '../components/TaskItem.jsx';
 import TaskModal from '../components/TaskModal.jsx';
 
-function StatCard({ label, value, note, icon: Icon, tone = 'green' }) {
-    const tones = { green: 'bg-[#eaf2eb] text-brand', lime: 'bg-[#f0f5dc] text-[#74852b]', blue: 'bg-[#ebf0f6] text-[#526e91]', peach: 'bg-[#f8eee7] text-[#ad7957]' };
-    return <div className="rounded-[22px] border border-line bg-white p-5 sm:p-6"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-muted">{label}</span><span className={'grid size-9 place-items-center rounded-xl ' + tones[tone]}><Icon size={17} /></span></div><p className="mt-5 font-display text-[32px] font-extrabold tracking-[-0.06em] text-ink">{value}</p><p className="mt-1 text-[11px] font-medium text-muted">{note}</p></div>;
+function StatCard({ label, value, note, icon: Icon, tint = 'sand' }) {
+    const tones = {
+        sand: 'bg-[#eee7d7] text-[#77704f]',
+        olive: 'bg-[#e6e5d3] text-[#6e704b]',
+        clay: 'bg-[#efe0d4] text-[#a37458]',
+        stone: 'bg-[#e7e5df] text-[#77756b]',
+    };
+    return <div data-motion-item className="interactive-lift rounded-[25px] border border-white/80 bg-[#fbf8f0] p-5 float-shadow sm:p-6">
+        <div className="flex items-center justify-between"><span className="text-[11px] font-bold tracking-wide text-muted">{label}</span><span className={'grid size-10 place-items-center rounded-2xl ' + tones[tint]}><Icon size={18} /></span></div>
+        <p className="mt-5 font-display text-[34px] font-extrabold tracking-[-.07em] text-ink">{value}</p>
+        <p className="mt-1 text-[10px] font-medium text-muted">{note}</p>
+    </div>;
 }
 
 export default function Dashboard() {
@@ -71,12 +80,50 @@ export default function Dashboard() {
 
     if (loading) return <LoadingScreen />;
 
-    return <div className="page-enter space-y-7">
-        <section className="relative overflow-hidden rounded-[28px] bg-[#234b3b] px-6 py-7 text-white sm:px-9 sm:py-9"><div className="absolute -right-16 -top-28 size-72 rounded-full border border-white/10" /><div className="absolute -right-2 -top-16 size-48 rounded-full border border-white/10" /><div className="relative z-10 max-w-2xl"><div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-lime"><Sparkles size={13} />{greeting()}</div><h2 className="mt-5 font-display text-3xl font-extrabold leading-tight tracking-[-0.05em] sm:text-[38px]">Hey, {user?.name?.split(' ')[0] || 'there'}.<br />Let's make today count.</h2><p className="mt-3 max-w-md text-sm leading-6 text-white/65">Small steps still move you forward. Here's a little look at your day.</p><button onClick={() => setModalOpen(true)} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-3 text-xs font-extrabold text-ink transition hover:-translate-y-0.5 hover:bg-[#e4f78b]"><Plus size={15} />Add a task</button></div><div className="absolute bottom-0 right-5 hidden h-[90%] w-[32%] items-end justify-center sm:flex"><div className="relative mb-0 flex h-[76%] w-[180px] items-center justify-center rounded-t-[100px] border border-white/10 bg-gradient-to-b from-[#91af91]/20 to-[#91af91]/5"><div className="absolute -top-8 left-1/2 size-20 -translate-x-1/2 rounded-full border border-white/10 bg-[#d8e4c3]/10" /><div className="space-y-2 rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur"><div className="h-1.5 w-20 rounded-full bg-lime/80" /><div className="h-1.5 w-14 rounded-full bg-white/35" /><div className="h-1.5 w-16 rounded-full bg-white/20" /><div className="mt-4 flex items-center gap-2 text-[9px] font-bold text-white/75"><CheckCircle2 size={13} className="text-lime" />YOU'VE GOT THIS</div></div></div></div></section>
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="All tasks" value={tasks.length} note="Everything on your plate" icon={ListTodo} /><StatCard label="Still in motion" value={openTasks.length} note="Tasks ready for your attention" icon={Target} tone="lime" /><StatCard label="Completed" value={completed} note={progress + '% of your list so far'} icon={CheckCircle2} tone="blue" /><StatCard label="Due today" value={todayTasks.length} note="A gentle focus for today" icon={Clock3} tone="peach" /></section>
-        <section className="grid gap-5 xl:grid-cols-[1.35fr_.85fr]">
-            <div className="rounded-[24px] border border-line bg-white p-5 sm:p-6"><div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-brand">YOUR FOCUS</p><h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-ink">A few things to move forward</h3></div><Link to="/app/tasks" className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline">All tasks <ArrowRight size={13} /></Link></div><div className="mt-5 space-y-2.5">{openTasks.slice(0, 5).map(task => <TaskItem key={task.id} task={task} compact onComplete={completeTask} />)}{openTasks.length === 0 && <div className="rounded-2xl bg-canvas px-5 py-9 text-center"><div className="mx-auto grid size-11 place-items-center rounded-2xl bg-[#eaf2eb] text-brand"><Check size={20} /></div><p className="mt-3 text-sm font-bold text-ink">You're all caught up.</p><p className="mt-1 text-xs text-muted">A lovely little bit of breathing room.</p></div>}</div></div>
-            <div className="rounded-[24px] border border-line bg-white p-5 sm:p-6"><div className="flex items-center justify-between"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-brand">COMING UP</p><h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-ink">Your next plans</h3></div><Link to="/app/calendar" className="grid size-9 place-items-center rounded-xl bg-canvas text-brand hover:bg-soft"><CalendarDays size={17} /></Link></div><div className="mt-5 space-y-3">{upcoming.map((schedule, index) => <div key={schedule.id} className="flex gap-3 rounded-2xl bg-canvas p-3.5"><div className={'flex w-12 shrink-0 flex-col items-center justify-center rounded-xl ' + (index === 0 ? 'bg-brand text-white' : 'bg-white text-brand')}><span className="text-[9px] font-extrabold uppercase">{formatDate(schedule.starts_at, { month: 'short' })}</span><span className="font-display text-xl font-extrabold leading-6">{new Date(schedule.starts_at).getDate()}</span></div><div className="min-w-0 flex-1 self-center"><p className="truncate text-sm font-bold text-ink">{schedule.title}</p><p className="mt-1 text-[10px] font-semibold text-muted">{schedule.all_day ? 'All day' : formatTime(schedule.starts_at)}{schedule.location ? ' · ' + schedule.location : ''}</p></div></div>)}{upcoming.length === 0 && <div className="rounded-2xl bg-canvas px-5 py-9 text-center"><CalendarDays size={22} className="mx-auto text-muted" /><p className="mt-3 text-sm font-bold text-ink">Nothing on the calendar yet.</p><p className="mt-1 text-xs text-muted">Make space for something good.</p><Link to="/app/calendar" className="mt-3 inline-block text-xs font-extrabold text-brand">Add a schedule</Link></div>}</div><div className="mt-5 flex items-center gap-2 rounded-xl border border-[#e5ecdf] bg-[#f7faef] px-3.5 py-3 text-[11px] font-semibold text-[#66784b]"><TrendingUp size={15} />Every completed step counts.</div></div>
+    return <div className="space-y-7">
+        <section data-motion-item className="relative overflow-hidden rounded-[32px] border border-white/80 bg-[#ded5bd] px-6 py-7 float-shadow sm:px-9 sm:py-9">
+            <div className="absolute -right-16 -top-24 size-80 rounded-full border border-white/45" />
+            <div className="absolute -right-2 -top-12 size-56 rounded-full border border-white/45" />
+            <div className="absolute -bottom-28 right-[18%] size-56 rounded-full bg-[#c8bd9f]/35 blur-2xl" />
+            <div className="relative z-10 max-w-2xl">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-[#f7f3e8]/60 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[.18em] text-[#77704f]"><Sparkles size={12} />{greeting()} · YOUR DAILY SPACE</div>
+                <h2 className="mt-5 font-display text-[34px] font-extrabold leading-[1.08] tracking-[-.065em] text-[#413e30] sm:text-[46px]">Hey, {user?.name?.split(' ')[0] || 'there'}.<br /><span className="text-[#777650]">Let's make today count.</span></h2>
+                <p className="mt-3 max-w-md text-[13px] leading-6 text-[#716b58]">A little plan can make a little more room to breathe. Here's where your day is at.</p>
+                <button onClick={() => setModalOpen(true)} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#5f6043] px-5 py-3 text-[11px] font-extrabold text-[#fffdf6] shadow-[0_8px_22px_rgba(75,74,49,.2)] transition hover:-translate-y-1 hover:bg-[#4f5138]"><Plus size={15} />Add a task</button>
+            </div>
+            <div className="floating-card absolute bottom-5 right-7 hidden w-[220px] rounded-[25px] border border-white/75 bg-[#fbf8ef]/85 p-4 shadow-[0_20px_45px_rgba(85,77,55,.14)] backdrop-blur-md sm:block">
+                <div className="flex items-center justify-between"><span className="text-[9px] font-extrabold uppercase tracking-[.16em] text-muted">Your progress</span><span className="text-xs font-extrabold text-brand">{progress}%</span></div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e6dfcf]"><div className="h-full rounded-full bg-[#85845b] transition-all duration-700" style={{ width: progress + '%' }} /></div>
+                <div className="mt-4 flex items-center gap-2 text-[10px] font-bold text-[#6b6a4a]"><CheckCircle2 size={14} />One step at a time.</div>
+            </div>
+        </section>
+
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="All tasks" value={tasks.length} note="Everything on your plate" icon={ListTodo} />
+            <StatCard label="Still in motion" value={openTasks.length} note="Tasks ready for your attention" icon={Target} tint="olive" />
+            <StatCard label="Completed" value={completed} note={progress + '% of your list so far'} icon={CheckCircle2} tint="stone" />
+            <StatCard label="Due today" value={todayTasks.length} note="A gentle focus for today" icon={Clock3} tint="clay" />
+        </section>
+
+        <section className="grid gap-5 xl:grid-cols-[1.25fr_.85fr]">
+            <div data-motion-item className="rounded-[28px] border border-white/80 bg-[#fbf8f0] p-5 float-shadow sm:p-6">
+                <div className="flex items-center justify-between gap-3"><div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-brand">YOUR FOCUS</p><h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-ink">A few things to move forward</h3></div><Link to="/app/tasks" className="inline-flex items-center gap-1 rounded-full bg-[#eee8d9] px-3 py-2 text-[10px] font-extrabold text-[#6d6b4c] transition hover:bg-[#e4dcc8]">All tasks <ArrowUpRight size={13} /></Link></div>
+                <div className="mt-5 space-y-2.5">{openTasks.slice(0, 5).map(task => <TaskItem key={task.id} task={task} compact onComplete={completeTask} />)}
+                    {openTasks.length === 0 && <div className="rounded-[22px] bg-[#f1ecdf] px-5 py-9 text-center"><div className="mx-auto grid size-11 place-items-center rounded-2xl bg-[#e3e2d0] text-brand"><Check size={20} /></div><p className="mt-3 text-sm font-bold text-ink">You're all caught up.</p><p className="mt-1 text-xs text-muted">A lovely little bit of breathing room.</p></div>}
+                </div>
+                {openTasks.length > 5 && <Link to="/app/tasks" className="mt-4 block text-center text-[10px] font-extrabold text-muted hover:text-brand">View {openTasks.length - 5} more tasks</Link>}
+            </div>
+
+            <div data-motion-item className="rounded-[28px] border border-white/80 bg-[#fbf8f0] p-5 float-shadow sm:p-6">
+                <div className="flex items-center justify-between"><div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-brand">COMING UP</p><h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-ink">Your next plans</h3></div><Link to="/app/calendar" className="grid size-10 place-items-center rounded-2xl bg-[#eee8d9] text-brand transition hover:-translate-y-0.5 hover:bg-[#e4dcc8]"><CalendarDays size={17} /></Link></div>
+                <div className="mt-5 space-y-3">{upcoming.map((schedule, index) => <div key={schedule.id} className="interactive-lift flex gap-3 rounded-[20px] border border-[#eee8da] bg-[#f4f0e6] p-3.5">
+                    <div className={'flex w-12 shrink-0 flex-col items-center justify-center rounded-2xl ' + (index === 0 ? 'bg-[#68694a] text-[#fbf8ef]' : 'bg-[#e6dfcf] text-[#6f704b]')}><span className="text-[9px] font-extrabold uppercase">{formatDate(schedule.starts_at, { month: 'short' })}</span><span className="font-display text-xl font-extrabold leading-6">{new Date(schedule.starts_at).getDate()}</span></div>
+                    <div className="min-w-0 flex-1 self-center"><p className="truncate text-[12px] font-extrabold text-ink">{schedule.title}</p><p className="mt-1 text-[10px] font-semibold text-muted">{schedule.all_day ? 'All day' : formatTime(schedule.starts_at)}{schedule.location ? ' · ' + schedule.location : ''}</p></div>
+                </div>)}
+                    {upcoming.length === 0 && <div className="rounded-[22px] bg-[#f1ecdf] px-5 py-9 text-center"><CalendarDays size={22} className="mx-auto text-muted" /><p className="mt-3 text-sm font-bold text-ink">Nothing on the calendar yet.</p><p className="mt-1 text-xs text-muted">Make space for something good.</p><Link to="/app/calendar" className="mt-3 inline-block text-[10px] font-extrabold text-brand">Add a schedule</Link></div>}
+                </div>
+                <div className="mt-5 flex items-center gap-2 rounded-2xl border border-[#e7e1d1] bg-[#f7f3e8] px-3.5 py-3 text-[10px] font-semibold text-[#77704f]"><TrendingUp size={14} />Every completed step counts.</div>
+            </div>
         </section>
         <TaskModal open={modalOpen} onClose={() => setModalOpen(false)} onSave={saveTask} schedules={schedules} />
     </div>;
