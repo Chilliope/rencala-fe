@@ -2,7 +2,7 @@
 
 The React web application for **Rencala**, a personal task and schedule planner.
 
-Built with React, Vite, Tailwind CSS v4, React Router, Axios, and Lucide icons. It connects to [Rencala API](https://github.com/Chilliope/rencala-api).
+Built with React, Vite, Tailwind CSS v4, React Router, Axios, Lucide icons, and Anime.js 4. It connects to [Rencala API](https://github.com/Chilliope/rencala-api).
 
 ## Features
 
@@ -13,6 +13,8 @@ Built with React, Vite, Tailwind CSS v4, React Router, Axios, and Lucide icons. 
 - Responsive sidebar and mobile navigation.
 - Axios bearer-token integration with session restoration and logout handling.
 - Toast feedback, loading states, form validation, and API error messages.
+- Warm beige, khaki, and muted olive visual system with floating panels and responsive navigation.
+- Anime.js page entrance, staggered content reveal, and modal motion with reduced-motion support.
 
 ## Requirements
 
@@ -104,6 +106,8 @@ src/
 | `npm run dev` | Start Vite development server |
 | `npm run build` | Build static production assets |
 | `npm run preview` | Preview the production build locally |
+
+Anime.js is used for subtle interface motion. See the [Anime.js v4 documentation](https://animejs.com/documentation/) for its animation API.
 
 ## Authentication note
 
