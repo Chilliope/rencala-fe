@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, CheckCircle2, Github, Mail, Save, ShieldCheck, UserRound } from 'lucide-react';
+import { Bell, CheckCircle2, Code2, Mail, Save, ShieldCheck, UserRound } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import api, { getApiError } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -94,7 +94,7 @@ export default function ProfilePage() {
             <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
                 {profile.avatar_url ? <img src={profile.avatar_url} alt="" referrerPolicy="no-referrer" className="size-20 rounded-[25px] border-4 border-white/70 object-cover shadow-lg" /> : <div className="grid size-20 place-items-center rounded-[25px] bg-[#c8bd9f] text-[#5f6043]"><UserRound size={30} /></div>}
                 <div className="min-w-0 flex-1">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/40 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[.16em] text-[#77704f]"><Github size={12} />Connected with GitHub</div>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/40 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[.16em] text-[#77704f]"><Code2 size={12} />Connected with GitHub</div>
                     <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#403d30]">{profile.name}</h2>
                     <p className="mt-1 text-xs text-[#77715f]">@{profile.github_username} · {profile.email || 'No GitHub email returned'}</p>
                 </div>
