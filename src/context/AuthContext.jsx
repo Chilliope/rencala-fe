@@ -17,7 +17,6 @@ export function AuthProvider({ children }) {
 
         async function restoreSession() {
             const token = sessionStorage.getItem('rencala_access_token');
-
             if (!token) {
                 if (active) setLoading(false);
                 return;
@@ -27,14 +26,13 @@ export function AuthProvider({ children }) {
                 const response = await api.get('/auth/me');
                 if (active) setUser(response.data.data.user);
             } catch {
-                clearSession();
+                if (active) clearSession();
             } finally {
                 if (active) setLoading(false);
             }
         }
 
         restoreSession();
-
         const onUnauthorized = () => clearSession();
         window.addEventListener('rencala:unauthorized', onUnauthorized);
 
@@ -44,20 +42,19 @@ export function AuthProvider({ children }) {
         };
     }, [clearSession]);
 
-    const login = useCallback(async (credentials) => {
-        const response = await api.post('/auth/login', credentials);
+    const completeGithubSignIn = useCallback(async ticket => {
+        const response = await api.post('/auth/exchange', { ticket });
         const payload = response.data.data;
         sessionStorage.setItem('rencala_access_token', payload.access_token);
         setUser(payload.user);
         return payload.user;
     }, []);
 
-    const register = useCallback(async (details) => {
-        const response = await api.post('/auth/register', details);
-        const payload = response.data.data;
-        sessionStorage.setItem('rencala_access_token', payload.access_token);
-        setUser(payload.user);
-        return payload.user;
+    const refreshUser = useCallback(async () => {
+        const response = await api.get('/auth/me');
+        const nextUser = response.data.data.user;
+        setUser(nextUser);
+        return nextUser;
     }, []);
 
     const logout = useCallback(async () => {
@@ -74,10 +71,10 @@ export function AuthProvider({ children }) {
         user,
         loading,
         isAuthenticated: Boolean(user),
-        login,
-        register,
+        completeGithubSignIn,
+        refreshUser,
         logout,
-    }), [user, loading, login, register, logout]);
+    }), [user, loading, completeGithubSignIn, refreshUser, logout]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

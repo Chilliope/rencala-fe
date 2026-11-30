@@ -11,20 +11,16 @@ const api = axios.create({
 
 api.interceptors.request.use(config => {
     const token = sessionStorage.getItem('rencala_access_token');
-
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-    }
-
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
 });
 
 api.interceptors.response.use(
     response => response,
     error => {
-        const isAuthRequest = /\/auth\/(login|register)$/.test(error.config?.url || '');
+        const isPublicAuthRequest = /\/auth\/(github|github\/callback|exchange|login|register|verify-notification-email)$/.test(error.config?.url || '');
 
-        if (error.response?.status === 401 && !isAuthRequest) {
+        if (error.response?.status === 401 && !isPublicAuthRequest) {
             sessionStorage.removeItem('rencala_access_token');
             window.dispatchEvent(new Event('rencala:unauthorized'));
         }
