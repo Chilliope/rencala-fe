@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Github, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import { Code2, ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Brand from '../components/Brand.jsx';
 import MotionLayer from '../components/MotionLayer.jsx';
@@ -37,7 +37,7 @@ export default function LoginPage() {
                     <p className="mt-3 text-sm leading-6 text-muted">Continue with GitHub to create your account or sign in to your existing space.</p>
                 </div>
                 <button onClick={continueWithGithub} disabled={loading} className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#24231f] px-5 py-4 text-sm font-extrabold text-white shadow-[0_14px_32px_rgba(36,35,31,.16)] transition hover:-translate-y-1 hover:bg-black disabled:opacity-60">
-                    <Github size={19} />{loading ? 'Opening GitHub…' : 'Continue with GitHub'}<ArrowUpRight size={16} className="ml-auto text-white/45" />
+                    <Code2 size={19} />{loading ? 'Opening GitHub…' : 'Continue with GitHub'}<ArrowUpRight size={16} className="ml-auto text-white/45" />
                 </button>
                 <div className="mt-6 rounded-2xl border border-[#e2dac8] bg-white/55 p-4">
                     <div className="flex items-start gap-3"><ShieldCheck size={17} className="mt-0.5 shrink-0 text-[#777650]" /><p className="text-[11px] leading-5 text-muted">Rencala uses GitHub for sign-in. Your GitHub email and profile photo identify your account; notification email is managed separately in your profile.</p></div>
