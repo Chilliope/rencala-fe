@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --color-ink: #17231e;
+  --color-muted: #78847e;
+  --color-canvas: #f7f8f6;
+  --color-panel: #ffffff;
+  --color-line: #e9ede9;
+  --color-brand: #285b49;
+  --color-brand-dark: #1d4034;
+  --color-lime: #d9f36a;
+  --color-soft: #edf3ee;
+}
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #17231e;
+  background: #f7f8f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+::selection { background: #d9f36a; color: #17231e; }
+
+.soft-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.soft-scrollbar::-webkit-scrollbar-thumb { background: #dce3dd; border-radius: 99px; }
+.soft-scrollbar::-webkit-scrollbar-track { background: transparent; }
+
+.page-enter { animation: page-enter .32s ease both; }
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid rgba(119, 164, 139, .55);
+  outline-offset: 2px;
+}
