@@ -6,7 +6,7 @@ import TasksPage from './pages/Tasks.jsx';
 import CalendarPage from './pages/Calendar.jsx';
 import LoginPage from './pages/Login.jsx';
 import RegisterPage from './pages/Register.jsx';
-import GithubCallbackPage from './pages/GithubCallback.jsx';
+import GoogleCallbackPage from './pages/GoogleCallback.jsx';
 import ProfilePage from './pages/Profile.jsx';
 import FriendsPage from './pages/Friends.jsx';
 import ChatPage from './pages/Chat.jsx';
@@ -17,7 +17,7 @@ function NotFound() {
 
 export default function App() {
     return <Routes>
-        <Route path="/auth/callback" element={<GithubCallbackPage />} />
+        <Route path="/auth/callback" element={<GoogleCallbackPage />} />
         <Route element={<GuestRoute />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

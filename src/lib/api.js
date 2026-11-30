@@ -3,6 +3,7 @@ import axios from 'axios';
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1',
     timeout: 15000,
+    withCredentials: true,
     headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
@@ -18,7 +19,8 @@ api.interceptors.request.use(config => {
 api.interceptors.response.use(
     response => response,
     error => {
-        const isPublicAuthRequest = /\/auth\/(github|github\/callback|exchange|login|register|verify-notification-email)$/.test(error.config?.url || '');
+        const requestUrl = error.config?.url || '';
+        const isPublicAuthRequest = /\/auth\/(google|google\/callback|exchange|login|register|verify-notification-email)$/.test(requestUrl);
 
         if (error.response?.status === 401 && !isPublicAuthRequest) {
             sessionStorage.removeItem('rencala_access_token');

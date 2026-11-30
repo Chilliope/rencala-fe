@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
         };
     }, [clearSession]);
 
-    const completeGithubSignIn = useCallback(async ticket => {
+    const completeGoogleSignIn = useCallback(async ticket => {
         const response = await api.post('/auth/exchange', { ticket });
         const payload = response.data.data;
         sessionStorage.setItem('rencala_access_token', payload.access_token);
@@ -71,10 +71,10 @@ export function AuthProvider({ children }) {
         user,
         loading,
         isAuthenticated: Boolean(user),
-        completeGithubSignIn,
+        completeGoogleSignIn,
         refreshUser,
         logout,
-    }), [user, loading, completeGithubSignIn, refreshUser, logout]);
+    }), [user, loading, completeGoogleSignIn, refreshUser, logout]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

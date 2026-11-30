@@ -6,8 +6,9 @@ Built with React, Vite, Tailwind CSS v4, React Router, Axios, Lucide icons, and 
 
 ## Features
 
-- GitHub-only registration and sign-in.
-- GitHub avatar and username displayed in the profile and social areas.
+- Google-only registration and sign-in.
+- Google profile photo and verified email used as the primary account identity.
+- Optional GitHub account connection and disconnect from Profile.
 - Profile settings with a separate, verified notification email.
 - Friend discovery, incoming requests, accept/reject, and remove friend.
 - Private one-to-one chat available only between accepted friends.
@@ -39,7 +40,7 @@ Create a `.env` file in the frontend project root:
 VITE_API_URL=http://localhost:3000/api/v1
 ```
 
-Start the API first. Configure the GitHub OAuth application and API environment using the [Rencala API instructions](https://github.com/Chilliope/rencala-api). Run database migrations before starting either application.
+Start the API first. Configure the Google OAuth client and optional GitHub OAuth App using the [Rencala API instructions](https://github.com/Chilliope/rencala-api). Run database migrations before starting either application.
 
 Start the frontend:
 
@@ -49,19 +50,29 @@ npm run dev
 
 Open the Vite URL printed in the terminal (normally `http://localhost:5173`).
 
-## GitHub sign-in
+## Google sign-in
 
-The FE sends users to the API's `/auth/github` endpoint. GitHub returns to the API callback, which verifies OAuth state and creates a short-lived one-time login ticket. The frontend exchanges the ticket for a Rencala API bearer token. Password login and password registration are not available.
+The FE sends users to the API's `/auth/google` endpoint. Google returns to the API callback, which verifies OAuth state and the user's verified email, then creates a short-lived one-time login ticket. The frontend exchanges the ticket for a Rencala API bearer token. Password login and password registration are not available.
 
-The GitHub OAuth callback URL configured in GitHub must match the API's `GITHUB_CALLBACK_URL` exactly. For local development:
+The Google OAuth authorized redirect URI must match the API's `GOOGLE_CALLBACK_URL` exactly. For local development:
 
 ```text
-http://localhost:3000/api/v1/auth/github/callback
+http://localhost:3000/api/v1/auth/google/callback
+```
+
+## GitHub connection
+
+GitHub is optional and is connected from the Profile page after signing in with Google. Linking GitHub requests only read access to the public profile. Disconnecting GitHub does not affect Google sign-in.
+
+The GitHub OAuth callback URL must match the API's `GITHUB_CALLBACK_URL`:
+
+```text
+http://localhost:3000/api/v1/auth/github/connect/callback
 ```
 
 ## Notification email
 
-The GitHub email is the account identity. A separate notification email can be added in Profile. It must be verified before notification delivery can be enabled. The API uses SMTP for verification links and opt-in friend/message notifications.
+The Google verified email is the account identity. A separate notification email can be added in Profile. It must be verified before notification delivery can be enabled. The API uses SMTP for verification links and opt-in friend/message notifications.
 
 ## Friends and chat
 
@@ -69,7 +80,7 @@ Search other Rencala users by display name or GitHub username and send a friend 
 
 ## Backend configuration
 
-The API must allow the exact frontend origin through its `CORS_ORIGIN` environment variable. The default local origin is:
+The API must allow the exact frontend origin through its `CORS_ORIGIN` environment variable. The API also enables credentialed CORS for the HttpOnly OAuth state cookie used while linking GitHub.
 
 ```env
 CORS_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
@@ -89,7 +100,7 @@ src/
 │   ├── Chat.jsx
 │   ├── Dashboard.jsx
 │   ├── Friends.jsx
-│   ├── GithubCallback.jsx
+│   ├── GoogleCallback.jsx
 │   ├── Login.jsx
 │   ├── Profile.jsx
 │   ├── Register.jsx
