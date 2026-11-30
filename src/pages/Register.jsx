@@ -1,4 +1,4 @@
-import { Github, ArrowUpRight } from 'lucide-react';
+import { Code2, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Brand from '../components/Brand.jsx';
 import MotionLayer from '../components/MotionLayer.jsx';
@@ -23,7 +23,7 @@ export default function RegisterPage() {
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#777650]">START SOMETHING GOOD</p>
             <h2 className="mt-3 font-display text-[34px] font-extrabold tracking-[-0.055em] text-ink">Create your space.</h2>
             <p className="mt-3 text-sm leading-6 text-muted">Your GitHub account becomes your Rencala identity. Your first successful authorization creates your account automatically.</p>
-            <button onClick={createAccount} className="mt-8 flex w-full items-center justify-center gap-3 rounded-2xl bg-[#24231f] px-5 py-4 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-1 hover:bg-black"><Github size={19} />Sign up with GitHub<ArrowUpRight size={16} className="ml-auto text-white/45" /></button>
+            <button onClick={createAccount} className="mt-8 flex w-full items-center justify-center gap-3 rounded-2xl bg-[#24231f] px-5 py-4 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-1 hover:bg-black"><Code2 size={19} />Sign up with GitHub<ArrowUpRight size={16} className="ml-auto text-white/45" /></button>
             <p className="mt-8 text-center text-sm text-muted">Already have an account? <Link to="/login" className="font-extrabold text-[#777650] hover:underline">Sign in</Link></p>
         </div></section>
     </div></MotionLayer>;
