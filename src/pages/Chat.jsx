@@ -18,6 +18,7 @@ export default function ChatPage() {
     const [activeFriend, setActiveFriend] = useState(location.state?.friend || null);
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
+    const [conversationLoading, setConversationLoading] = useState(false);
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
     const lastId = useRef(0);
@@ -40,15 +41,25 @@ export default function ChatPage() {
 
     async function fetchMessages(friend, initial = false) {
         if (!friend) return;
+        if (initial) setConversationLoading(true);
         try {
             const params = initial ? { limit: 100 } : { after: lastId.current, limit: 100 };
             const response = await api.get('/chat/' + friend.id + '/messages', { params });
             const fresh = response.data.data || [];
-            if (initial) setMessages(fresh);
-            else if (fresh.length) setMessages(current => [...current, ...fresh]);
-            if (fresh.length) lastId.current = fresh[fresh.length - 1].id;
+            if (initial) {
+                setMessages(fresh);
+                lastId.current = fresh.reduce((max, message) => Math.max(max, Number(message.id) || 0), 0);
+            } else if (fresh.length) {
+                setMessages(current => {
+                    const knownIds = new Set(current.map(message => Number(message.id)));
+                    return [...current, ...fresh.filter(message => !knownIds.has(Number(message.id)))];
+                });
+                lastId.current = fresh.reduce((max, message) => Math.max(max, Number(message.id) || 0), lastId.current);
+            }
         } catch (error) {
             if (initial) toast(getApiError(error, 'Could not load this conversation.'), 'error');
+        } finally {
+            if (initial) setConversationLoading(false);
         }
     }
 
@@ -74,7 +85,7 @@ export default function ChatPage() {
         try {
             const response = await api.post('/chat/' + activeFriend.id + '/messages', { body });
             setMessages(current => [...current, response.data.data]);
-            lastId.current = response.data.data.id;
+            lastId.current = Math.max(lastId.current, Number(response.data.data.id) || 0);
             setDraft('');
             loadInbox();
         } catch (error) {
@@ -98,7 +109,8 @@ export default function ChatPage() {
             {activeFriend ? <>
                 <header className="flex shrink-0 items-center gap-3 border-b border-[#eae4d7] px-4 py-4 sm:px-6"><button onClick={() => setActiveFriend(null)} className="rounded-xl p-2 text-muted hover:bg-[#f0ecdf] lg:hidden"><ArrowLeft size={17} /></button><Avatar user={activeFriend} /><div className="min-w-0"><p className="truncate text-sm font-extrabold text-ink">{activeFriend.name}</p><p className="text-[10px] text-muted">@{activeFriend.github_username || 'Rencala friend'}</p></div><span className="ml-auto rounded-full bg-[#e9e4d4] px-3 py-1.5 text-[9px] font-bold text-[#77704f]">Friends</span></header>
                 <div ref={messagesContainerRef} className="soft-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#f6f2e8] px-4 py-5 sm:px-6">
-                    {messages.length === 0 && <div className="grid min-h-[300px] place-items-center text-center"><div><MessageCircle size={26} className="mx-auto text-[#b7ad95]" /><p className="mt-3 text-xs font-bold text-ink">A new conversation.</p><p className="mt-1 text-[10px] text-muted">Say hello to {activeFriend.name.split(' ')[0]}.</p></div></div>}
+                    {conversationLoading && <p className="py-3 text-center text-[10px] text-muted">Loading messages…</p>}
+                    {!conversationLoading && messages.length === 0 && <div className="grid min-h-[300px] place-items-center text-center"><div><MessageCircle size={26} className="mx-auto text-[#b7ad95]" /><p className="mt-3 text-xs font-bold text-ink">A new conversation.</p><p className="mt-1 text-[10px] text-muted">Say hello to {activeFriend.name.split(' ')[0]}.</p></div></div>}
                     {messages.map(message => {
                         const own = Number(message.sender_id) !== Number(activeFriend.id);
                         return <div key={message.id} className={'flex ' + (own ? 'justify-end' : 'justify-start')}><div className={'max-w-[82%] rounded-[20px] px-4 py-3 shadow-sm sm:max-w-[70%] ' + (own ? 'rounded-br-md bg-[#68694a] text-white' : 'rounded-bl-md border border-[#e8e1d2] bg-[#fffdf7] text-ink')}><p className="whitespace-pre-wrap break-words text-[12px] leading-5">{message.body}</p><p className={'mt-1.5 text-right text-[8px] ' + (own ? 'text-white/55' : 'text-muted')}>{new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(message.created_at))}{own && message.read_at ? ' · read' : ''}</p></div></div>;
