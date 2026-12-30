@@ -21,7 +21,6 @@ export default function ChatPage() {
     const [conversationLoading, setConversationLoading] = useState(false);
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
-    const lastId = useRef(0);
     const messagesContainerRef = useRef(null);
 
     async function loadInbox() {
@@ -49,7 +48,6 @@ export default function ChatPage() {
             const fresh = response.data.data || [];
             if (initial) {
                 setMessages(fresh);
-                lastId.current = fresh.reduce((max, message) => Math.max(max, Number(message.id) || 0), 0);
             } else {
                 setMessages(current => {
                     const byId = new Map(current.map(message => [Number(message.id), message]));
@@ -59,9 +57,6 @@ export default function ChatPage() {
                     });
                     return [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id));
                 });
-                if (fresh.length) {
-                    lastId.current = fresh.reduce((max, message) => Math.max(max, Number(message.id) || 0), lastId.current);
-                }
             }
         } catch (error) {
             if (initial) toast(getApiError(error, 'Could not load this conversation.'), 'error');
@@ -72,7 +67,6 @@ export default function ChatPage() {
 
     useEffect(() => {
         if (!activeFriend) return undefined;
-        lastId.current = 0;
         setMessages([]);
         fetchMessages(activeFriend, true);
         const timer = window.setInterval(() => fetchMessages(activeFriend, false), 3500);
@@ -92,7 +86,6 @@ export default function ChatPage() {
         try {
             const response = await api.post('/chat/' + activeFriend.id + '/messages', { body });
             setMessages(current => [...current, response.data.data]);
-            lastId.current = Math.max(lastId.current, Number(response.data.data.id) || 0);
             setDraft('');
             loadInbox();
         } catch (error) {
