@@ -60,7 +60,9 @@ export default function MainLayout() {
         }
     }
 
-    return <div className="min-h-screen bg-transparent">
+    const isMessagesPage = location.pathname === '/app/messages';
+
+    return <div className={isMessagesPage ? 'h-dvh overflow-hidden bg-transparent' : 'min-h-screen bg-transparent'}>
         <aside className="fixed inset-y-4 left-4 z-40 hidden w-[252px] flex-col rounded-[30px] border border-white/10 bg-[#55543e] px-5 py-6 shadow-[0_24px_65px_rgba(67,61,43,.18)] lg:flex">
             <div className="px-2"><Brand light /></div>
             <div className="mt-10"><p className="mb-3 px-4 text-[9px] font-extrabold uppercase tracking-[.22em] text-[#e5ddc9]/40">Workspace</p><nav className="space-y-1.5"><NavigationItems /></nav></div>
@@ -73,12 +75,12 @@ export default function MainLayout() {
 
         {mobileOpen && <div className="fixed inset-0 z-50 bg-[#39372d]/40 backdrop-blur-sm lg:hidden" onClick={() => setMobileOpen(false)}><aside className="flex h-full w-[290px] flex-col rounded-r-[28px] bg-[#55543e] px-5 py-7 shadow-2xl" onClick={event => event.stopPropagation()}><div className="flex items-center justify-between px-2"><Brand light /><button onClick={() => setMobileOpen(false)} className="rounded-lg p-2 text-white/70"><X size={18} /></button></div><div className="mt-10"><p className="mb-3 px-4 text-[9px] font-bold uppercase tracking-[.2em] text-white/35">Workspace</p><nav className="space-y-1.5"><NavigationItems close={() => setMobileOpen(false)} /></nav></div><button onClick={handleLogout} className="mt-auto flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white/65"><LogOut size={17} />Sign out</button></aside></div>}
 
-        <div className="min-h-screen lg:pl-[284px]">
+        <div className={isMessagesPage ? 'flex h-full min-h-0 flex-col lg:pl-[284px]' : 'min-h-screen lg:pl-[284px]'}>
             <header className="sticky top-0 z-30 px-4 pt-4 sm:px-7 lg:px-9"><div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 rounded-[22px] border border-white/80 bg-[#f8f5ec]/85 px-4 py-3 shadow-[0_10px_35px_rgba(77,69,49,.06)] backdrop-blur-xl sm:px-6">
                 <div className="flex min-w-0 items-center gap-3"><button onClick={() => setMobileOpen(true)} className="rounded-xl border border-[#e5dece] bg-[#fbf8f0] p-2.5 text-ink shadow-sm lg:hidden" aria-label="Open navigation"><Menu size={18} /></button><div className="min-w-0"><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-brand/75">{meta[0]}</p><h1 className="mt-0.5 truncate font-display text-xl font-extrabold tracking-tight text-ink sm:text-[22px]">{meta[1]}</h1></div></div>
                 <div className="flex items-center gap-2 sm:gap-3"><div className="hidden items-center gap-2 rounded-full border border-[#e8e1d2] bg-white/70 px-3.5 py-2 text-[11px] font-semibold text-muted sm:flex"><Search size={13} /><span>Make today count</span></div><Link to="/app/profile" aria-label="Open profile"><Avatar user={user} /></Link></div>
             </div></header>
-            <main className="mx-auto max-w-[1440px] px-4 pb-28 pt-7 sm:px-7 sm:pt-9 lg:px-9 lg:pb-12"><div className="mb-6 hidden items-center justify-between px-1 lg:flex"><p className="text-[13px] text-muted">{meta[2]}</p><p className="text-[11px] font-semibold text-muted">{new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())}</p></div><MotionLayer key={location.pathname}><Outlet /></MotionLayer></main>
+            <main className={isMessagesPage ? 'mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col overflow-hidden px-4 pb-4 pt-4 sm:px-7 sm:pt-5 lg:px-9' : 'mx-auto max-w-[1440px] px-4 pb-28 pt-7 sm:px-7 sm:pt-9 lg:px-9 lg:pb-12'}>{!isMessagesPage && <div className="mb-6 hidden items-center justify-between px-1 lg:flex"><p className="text-[13px] text-muted">{meta[2]}</p><p className="text-[11px] text-muted">{new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())}</p></div>}<MotionLayer key={location.pathname}><Outlet /></MotionLayer></main>
         </div>
         <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[22px] border border-white/80 bg-[#f8f5ec]/95 px-2 py-2 shadow-[0_14px_40px_rgba(77,69,49,.16)] backdrop-blur-xl lg:hidden">{navigation.filter(item => ['/app', '/app/tasks', '/app/calendar', '/app/friends', '/app/messages'].includes(item.to)).map(item => { const Icon = item.icon; return <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => 'flex flex-col items-center gap-1 rounded-2xl py-2 text-[9px] font-bold transition ' + (isActive ? 'bg-[#e9e1cf] text-[#5d5d3f]' : 'text-muted')}><Icon size={18} />{item.label}</NavLink>; })}</nav>
     </div>;
