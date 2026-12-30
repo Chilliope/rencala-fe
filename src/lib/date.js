@@ -40,10 +40,13 @@ export function formatChatTime(value) {
 
     if (Number.isNaN(date.getTime())) return '';
 
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
     return new Intl.DateTimeFormat(undefined, {
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
+        ...(timeZone ? { timeZone } : {}),
     }).format(date);
 }
 
