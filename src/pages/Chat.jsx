@@ -22,7 +22,6 @@ export default function ChatPage() {
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
     const lastId = useRef(0);
-    const bottomRef = useRef(null);
     const messagesContainerRef = useRef(null);
 
     async function loadInbox() {
@@ -43,18 +42,26 @@ export default function ChatPage() {
         if (!friend) return;
         if (initial) setConversationLoading(true);
         try {
-            const params = initial ? { limit: 100 } : { after: lastId.current, limit: 100 };
+            // Poll the latest 100 messages so read_at updates for existing
+            // messages are merged along with messages that arrived recently.
+            const params = { limit: 100 };
             const response = await api.get('/chat/' + friend.id + '/messages', { params });
             const fresh = response.data.data || [];
             if (initial) {
                 setMessages(fresh);
                 lastId.current = fresh.reduce((max, message) => Math.max(max, Number(message.id) || 0), 0);
-            } else if (fresh.length) {
+            } else {
                 setMessages(current => {
-                    const knownIds = new Set(current.map(message => Number(message.id)));
-                    return [...current, ...fresh.filter(message => !knownIds.has(Number(message.id)))];
+                    const byId = new Map(current.map(message => [Number(message.id), message]));
+                    fresh.forEach(message => {
+                        const id = Number(message.id);
+                        byId.set(id, { ...byId.get(id), ...message });
+                    });
+                    return [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id));
                 });
-                lastId.current = fresh.reduce((max, message) => Math.max(max, Number(message.id) || 0), lastId.current);
+                if (fresh.length) {
+                    lastId.current = fresh.reduce((max, message) => Math.max(max, Number(message.id) || 0), lastId.current);
+                }
             }
         } catch (error) {
             if (initial) toast(getApiError(error, 'Could not load this conversation.'), 'error');
@@ -113,9 +120,8 @@ export default function ChatPage() {
                     {!conversationLoading && messages.length === 0 && <div className="grid min-h-[300px] place-items-center text-center"><div><MessageCircle size={26} className="mx-auto text-[#b7ad95]" /><p className="mt-3 text-xs font-bold text-ink">A new conversation.</p><p className="mt-1 text-[10px] text-muted">Say hello to {activeFriend.name.split(' ')[0]}.</p></div></div>}
                     {messages.map(message => {
                         const own = Number(message.sender_id) !== Number(activeFriend.id);
-                        return <div key={message.id} className={'flex ' + (own ? 'justify-end' : 'justify-start')}><div className={'max-w-[82%] rounded-[20px] px-4 py-3 shadow-sm sm:max-w-[70%] ' + (own ? 'rounded-br-md bg-[#68694a] text-white' : 'rounded-bl-md border border-[#e8e1d2] bg-[#fffdf7] text-ink')}><p className="whitespace-pre-wrap break-words text-[12px] leading-5">{message.body}</p><p className={'mt-1.5 text-right text-[8px] ' + (own ? 'text-white/55' : 'text-muted')}>{new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(message.created_at))}{own && message.read_at ? ' · read' : ''}</p></div></div>;
+                        return <div key={message.id} className={'flex ' + (own ? 'justify-end' : 'justify-start')}><div className={'max-w-[82%] rounded-[20px] px-4 py-3 shadow-sm sm:max-w-[70%] ' + (own ? 'rounded-br-md bg-[#68694a] text-white' : 'rounded-bl-md border border-[#e8e1d2] bg-[#fffdf7] text-ink')}><p className="whitespace-pre-wrap break-words text-[12px] leading-5">{message.body}</p><p className={'mt-1.5 text-right text-[8px] ' + (own ? 'text-white/55' : 'text-muted')}>{message.created_at ? new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(message.created_at.replace(' ', 'T') + (message.created_at.endsWith('Z') ? '' : 'Z'))) : ''}{own && message.read_at ? ' · read' : ''}</p></div></div>;
                     })}
-                    <div ref={bottomRef} />
                 </div>
                 <form onSubmit={sendMessage} className="flex shrink-0 items-center gap-2 border-t border-[#eae4d7] bg-[#fbf8f0] p-4 sm:p-5"><input maxLength={4000} value={draft} onChange={event => setDraft(event.target.value)} placeholder="Write a message…" className="min-w-0 flex-1 rounded-full border border-[#e7e0d0] bg-[#f5f1e7] px-5 py-3 text-xs outline-none focus:border-[#aaa27e] focus:bg-white" /><button disabled={!draft.trim() || sending} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#5f6043] text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-40"><Send size={16} /></button></form>
             </> : <div className="grid flex-1 place-items-center p-8 text-center"><div><div className="mx-auto grid size-16 place-items-center rounded-[24px] bg-[#e9e4d4] text-[#777650]"><MessageCircle size={27} /></div><h3 className="mt-4 font-display text-xl font-extrabold text-ink">A little hello goes a long way.</h3><p className="mt-2 max-w-xs text-xs leading-5 text-muted">Choose a friend to start chatting. Rencala only opens conversations between accepted friends.</p></div></div>}
