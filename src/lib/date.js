@@ -35,7 +35,7 @@ export function formatChatTime(value) {
     const normalized = value instanceof Date
         ? value.toISOString()
         : String(value).trim().replace(' ', 'T');
-    const hasTimezone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(normalized);
+    const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized);
     const date = new Date(hasTimezone ? normalized : `${normalized}Z`);
 
     if (Number.isNaN(date.getTime())) return '';
