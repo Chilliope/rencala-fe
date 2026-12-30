@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { animate, stagger } from 'animejs';
 
-export default function MotionLayer({ children }) {
+export default function MotionLayer({ children, className = "" }) {
     const rootRef = useRef(null);
 
     useEffect(() => {
@@ -22,5 +22,5 @@ export default function MotionLayer({ children }) {
         return () => animation.pause();
     }, []);
 
-    return <div ref={rootRef}>{children}</div>;
+    return <div ref={rootRef} className={className}>{children}</div>;
 }
