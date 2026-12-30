@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, MessageCircle, Send, UsersRound } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import api, { getApiError } from '../lib/api.js';
+import { formatChatTime } from '../lib/date.js';
 import { useToast } from '../context/ToastContext.jsx';
 
 function Avatar({ user }) {
@@ -113,7 +114,7 @@ export default function ChatPage() {
                     {!conversationLoading && messages.length === 0 && <div className="grid min-h-[300px] place-items-center text-center"><div><MessageCircle size={26} className="mx-auto text-[#b7ad95]" /><p className="mt-3 text-xs font-bold text-ink">A new conversation.</p><p className="mt-1 text-[10px] text-muted">Say hello to {activeFriend.name.split(' ')[0]}.</p></div></div>}
                     {messages.map(message => {
                         const own = Number(message.sender_id) !== Number(activeFriend.id);
-                        return <div key={message.id} className={'flex ' + (own ? 'justify-end' : 'justify-start')}><div className={'max-w-[82%] rounded-[20px] px-4 py-3 shadow-sm sm:max-w-[70%] ' + (own ? 'rounded-br-md bg-[#68694a] text-white' : 'rounded-bl-md border border-[#e8e1d2] bg-[#fffdf7] text-ink')}><p className="whitespace-pre-wrap break-words text-[12px] leading-5">{message.body}</p><p className={'mt-1.5 text-right text-[8px] ' + (own ? 'text-white/55' : 'text-muted')}>{message.created_at ? new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(message.created_at.replace(' ', 'T') + (message.created_at.endsWith('Z') ? '' : 'Z'))) : ''}{own && message.read_at ? ' · read' : ''}</p></div></div>;
+                        return <div key={message.id} className={'flex ' + (own ? 'justify-end' : 'justify-start')}><div className={'max-w-[82%] rounded-[20px] px-4 py-3 shadow-sm sm:max-w-[70%] ' + (own ? 'rounded-br-md bg-[#68694a] text-white' : 'rounded-bl-md border border-[#e8e1d2] bg-[#fffdf7] text-ink')}><p className="whitespace-pre-wrap break-words text-[12px] leading-5">{message.body}</p><p className={'mt-1.5 text-right text-[8px] ' + (own ? 'text-white/55' : 'text-muted')}>{formatChatTime(message.created_at)}{own && message.read_at ? ' · read' : ''}</p></div></div>;
                     })}
                 </div>
                 <form onSubmit={sendMessage} className="flex shrink-0 items-center gap-2 border-t border-[#eae4d7] bg-[#fbf8f0] p-4 sm:p-5"><input maxLength={4000} value={draft} onChange={event => setDraft(event.target.value)} placeholder="Write a message…" className="min-w-0 flex-1 rounded-full border border-[#e7e0d0] bg-[#f5f1e7] px-5 py-3 text-xs outline-none focus:border-[#aaa27e] focus:bg-white" /><button disabled={!draft.trim() || sending} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#5f6043] text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-40"><Send size={16} /></button></form>
