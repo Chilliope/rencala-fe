@@ -27,6 +27,26 @@ export function formatDate(value, options = { day: 'numeric', month: 'short', ye
     return new Intl.DateTimeFormat('en', options).format(date);
 }
 
+// Parse API timestamps as UTC when they do not include an explicit timezone.
+// MySQL DATETIME/TIMESTAMP values are returned as "YYYY-MM-DD HH:mm:ss".
+export function formatChatTime(value) {
+    if (!value) return '';
+
+    const normalized = value instanceof Date
+        ? value.toISOString()
+        : String(value).trim().replace(' ', 'T');
+    const hasTimezone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(normalized);
+    const date = new Date(hasTimezone ? normalized : `${normalized}Z`);
+
+    if (Number.isNaN(date.getTime())) return '';
+
+    return new Intl.DateTimeFormat(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+    }).format(date);
+}
+
 export function formatTime(value) {
     if (!value) return '';
     const date = value instanceof Date ? value : new Date(value);
