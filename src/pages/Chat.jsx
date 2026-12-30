@@ -22,6 +22,7 @@ export default function ChatPage() {
     const [sending, setSending] = useState(false);
     const lastId = useRef(0);
     const bottomRef = useRef(null);
+    const messagesContainerRef = useRef(null);
 
     async function loadInbox() {
         try {
@@ -60,7 +61,10 @@ export default function ChatPage() {
         return () => window.clearInterval(timer);
     }, [activeFriend?.id]);
 
-    useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages]);
+    useEffect(() => {
+        const container = messagesContainerRef.current;
+        if (container) container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    }, [messages]);
 
     async function sendMessage(event) {
         event.preventDefault();
@@ -80,7 +84,7 @@ export default function ChatPage() {
         }
     }
 
-    return <div data-motion-item className="grid min-h-[min(74vh,760px)] overflow-hidden rounded-[28px] border border-white/80 bg-[#fbf8f0] float-shadow lg:grid-cols-[300px_1fr]">
+    return <div data-motion-item className="grid h-full min-h-0 flex-1 overflow-hidden rounded-[28px] border border-white/80 bg-[#fbf8f0] float-shadow lg:grid-cols-[300px_1fr]">
         <aside className={(activeFriend ? 'hidden lg:flex' : 'flex') + ' flex-col border-b border-[#eae4d7] lg:border-b-0 lg:border-r'}>
             <div className="border-b border-[#eae4d7] p-5"><p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#777650]">YOUR CONNECTIONS</p><h2 className="mt-1 font-display text-lg font-extrabold text-ink">Messages</h2><p className="mt-1 text-[10px] text-muted">Only accepted friends can chat.</p></div>
             <div className="soft-scrollbar flex-1 space-y-1 overflow-y-auto p-3">
@@ -90,10 +94,10 @@ export default function ChatPage() {
             {friends.length > 0 && <div className="border-t border-[#eae4d7] p-4"><p className="mb-2 text-[9px] font-extrabold uppercase tracking-[.15em] text-muted">START A CONVERSATION</p><div className="flex flex-wrap gap-2">{friends.filter(friend => !conversations.some(conversation => conversation.friend_id === friend.id)).slice(0, 5).map(friend => <button key={friend.id} onClick={() => setActiveFriend(friend)} className="rounded-full border border-[#e5dece] bg-white px-3 py-2 text-[9px] font-bold text-[#77704f]">{friend.name}</button>)}</div></div>}
         </aside>
 
-        <section className={(activeFriend ? 'flex' : 'hidden lg:flex') + ' min-h-[560px] flex-col'}>
+        <section className={(activeFriend ? 'flex' : 'hidden lg:flex') + ' min-h-0 flex-col'}>
             {activeFriend ? <>
-                <header className="flex items-center gap-3 border-b border-[#eae4d7] px-4 py-4 sm:px-6"><button onClick={() => setActiveFriend(null)} className="rounded-xl p-2 text-muted hover:bg-[#f0ecdf] lg:hidden"><ArrowLeft size={17} /></button><Avatar user={activeFriend} /><div className="min-w-0"><p className="truncate text-sm font-extrabold text-ink">{activeFriend.name}</p><p className="text-[10px] text-muted">@{activeFriend.github_username || 'Rencala friend'}</p></div><span className="ml-auto rounded-full bg-[#e9e4d4] px-3 py-1.5 text-[9px] font-bold text-[#77704f]">Friends</span></header>
-                <div className="soft-scrollbar flex-1 space-y-3 overflow-y-auto bg-[#f6f2e8] px-4 py-5 sm:px-6">
+                <header className="flex shrink-0 items-center gap-3 border-b border-[#eae4d7] px-4 py-4 sm:px-6"><button onClick={() => setActiveFriend(null)} className="rounded-xl p-2 text-muted hover:bg-[#f0ecdf] lg:hidden"><ArrowLeft size={17} /></button><Avatar user={activeFriend} /><div className="min-w-0"><p className="truncate text-sm font-extrabold text-ink">{activeFriend.name}</p><p className="text-[10px] text-muted">@{activeFriend.github_username || 'Rencala friend'}</p></div><span className="ml-auto rounded-full bg-[#e9e4d4] px-3 py-1.5 text-[9px] font-bold text-[#77704f]">Friends</span></header>
+                <div ref={messagesContainerRef} className="soft-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#f6f2e8] px-4 py-5 sm:px-6">
                     {messages.length === 0 && <div className="grid min-h-[300px] place-items-center text-center"><div><MessageCircle size={26} className="mx-auto text-[#b7ad95]" /><p className="mt-3 text-xs font-bold text-ink">A new conversation.</p><p className="mt-1 text-[10px] text-muted">Say hello to {activeFriend.name.split(' ')[0]}.</p></div></div>}
                     {messages.map(message => {
                         const own = Number(message.sender_id) !== Number(activeFriend.id);
@@ -101,7 +105,7 @@ export default function ChatPage() {
                     })}
                     <div ref={bottomRef} />
                 </div>
-                <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-[#eae4d7] bg-[#fbf8f0] p-4 sm:p-5"><input maxLength={4000} value={draft} onChange={event => setDraft(event.target.value)} placeholder="Write a message…" className="min-w-0 flex-1 rounded-full border border-[#e7e0d0] bg-[#f5f1e7] px-5 py-3 text-xs outline-none focus:border-[#aaa27e] focus:bg-white" /><button disabled={!draft.trim() || sending} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#5f6043] text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-40"><Send size={16} /></button></form>
+                <form onSubmit={sendMessage} className="flex shrink-0 items-center gap-2 border-t border-[#eae4d7] bg-[#fbf8f0] p-4 sm:p-5"><input maxLength={4000} value={draft} onChange={event => setDraft(event.target.value)} placeholder="Write a message…" className="min-w-0 flex-1 rounded-full border border-[#e7e0d0] bg-[#f5f1e7] px-5 py-3 text-xs outline-none focus:border-[#aaa27e] focus:bg-white" /><button disabled={!draft.trim() || sending} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#5f6043] text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-40"><Send size={16} /></button></form>
             </> : <div className="grid flex-1 place-items-center p-8 text-center"><div><div className="mx-auto grid size-16 place-items-center rounded-[24px] bg-[#e9e4d4] text-[#777650]"><MessageCircle size={27} /></div><h3 className="mt-4 font-display text-xl font-extrabold text-ink">A little hello goes a long way.</h3><p className="mt-2 max-w-xs text-xs leading-5 text-muted">Choose a friend to start chatting. Rencala only opens conversations between accepted friends.</p></div></div>}
         </section>
     </div>;
