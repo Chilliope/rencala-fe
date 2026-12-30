@@ -84,7 +84,7 @@ export default function ChatPage() {
         }
     }
 
-    return <div data-motion-item className="grid h-full min-h-0 flex-1 overflow-hidden rounded-[28px] border border-white/80 bg-[#fbf8f0] float-shadow lg:grid-cols-[300px_1fr]">
+    return <div data-motion-item className="grid h-full min-h-0 flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[28px] border border-white/80 bg-[#fbf8f0] float-shadow lg:grid-cols-[300px_1fr]">
         <aside className={(activeFriend ? 'hidden lg:flex' : 'flex') + ' flex-col border-b border-[#eae4d7] lg:border-b-0 lg:border-r'}>
             <div className="border-b border-[#eae4d7] p-5"><p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#777650]">YOUR CONNECTIONS</p><h2 className="mt-1 font-display text-lg font-extrabold text-ink">Messages</h2><p className="mt-1 text-[10px] text-muted">Only accepted friends can chat.</p></div>
             <div className="soft-scrollbar flex-1 space-y-1 overflow-y-auto p-3">
